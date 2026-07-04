@@ -568,14 +568,14 @@ img,svg,video,canvas,figure,picture{-webkit-user-drag:none;user-drag:none}
         <div class="social-card cursor-pointer" onclick="window.open('https://discord.com/users/1500818934025158706','_blank')" role="button" tabindex="0" aria-label="Discord profile">
           <div class="card-avatar">
             <div class="ca-inner">
-              <img id="discord-avatar" src="https://cdn.discordapp.com/avatars/1500818934025158706/f8f63be6dc8ff6e9af90801bf9175f0f.png" alt="Discord avatar">
+              <img id="discord-avatar" src="https://assetsluckymucky.netlify.app/d_pfp.png" alt="Discord avatar">
             </div>
             <div class="card-status">
               <img id="discord-status" src="https://assets.haunt.gg/status/offline.png" alt="offline">
             </div>
           </div>
           <div class="card-info">
-            <div class="card-name">unknownluca_</div>
+            <div class="card-name">unknown_luca_</div>
             <div id="discord-activity" class="card-meta">loading presence...</div>
           </div>
         </div>
@@ -586,7 +586,7 @@ img,svg,video,canvas,figure,picture{-webkit-user-drag:none;user-drag:none}
             <div class="card-badge"><i class="fa-solid fa-cloud" style="color:#60a5fa" aria-hidden="true"></i><span>Weather</span></div>
             <div class="card-avatar">
               <div class="ca-inner rounded-sq">
-                <img id="w-icon" src="https://cdn-icons-png.flaticon.com/512/3222/3222800.png" alt="Weather icon">
+                <img id="w-icon" src="https://assets.streamlinehq.com/image/private/w_240,h_240,ar_1/f_auto/v1/icons/weather/weather-cloud-rain-12x8gwtgzonwbwqh1occo.png/weather-cloud-rain-mvit0ls08fa4ejt85bbrvu.png?_a=DATAiZAAZAA0" alt="Weather icona">
               </div>
             </div>
             <div class="card-info">
@@ -1270,45 +1270,66 @@ DOM.enterScreen.addEventListener('keydown',e=>{
 });
 
 /* ─────────────────────────────
-   🌦️ WEATHER
+   🌦️ WEATHER (DAY / NIGHT)
 ───────────────────────────── */
 async function fetchPragueWeather(){
   try{
-    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.0755&longitude=14.4378&current=temperature_2m,weather_code&timezone=auto');
-    const {current}=await r.json();
+    const r = await fetch(
+      'https://api.open-meteo.com/v1/forecast?latitude=50.0755&longitude=14.4378&current=temperature_2m,weather_code,is_day&timezone=auto'
+    );
 
-    const t=Math.round(current.temperature_2m);
+    const { current } = await r.json();
 
-    DOM.wTemp.textContent=`${t}°C (${Math.round(t*9/5+32)}°F)`;
+    const t = Math.round(current.temperature_2m);
+    const isDay = current.is_day === 1;
 
-    let desc='Clear', icon='https://cdn-icons-png.flaticon.com/512/3222/3222800.png';
+    DOM.wTemp.textContent = `${t}°C (${Math.round(t * 9 / 5 + 32)}°F)`;
 
-    if(current.weather_code<=3){
-      desc='Partly Cloudy';
-      icon='https://cdn-icons-png.flaticon.com/512/2698/2698194.png';
-    } else if(current.weather_code<=48){
-      desc='Foggy';
-      icon='https://cdn-icons-png.flaticon.com/512/2675/2675962.png';
-    } else if(current.weather_code<=67){
-      desc='Raining';
-      icon='https://cdn-icons-png.flaticon.com/512/3351/3351008.png';
-    } else if(current.weather_code<=77){
-      desc='Snowing';
-      icon='https://cdn-icons-png.flaticon.com/512/2315/2315309.png';
-    } else if(current.weather_code>=80){
-      desc='Stormy';
-      icon='https://cdn-icons-png.flaticon.com/512/1779/1779927.png';
+    let desc = 'Clear';
+    let icon = '';
+
+    // ── WEATHER + DAY/NIGHT ICONS ──
+    if(current.weather_code <= 3){
+      desc = 'Partly Cloudy';
+      icon = isDay
+        ? 'https://cdn-icons-png.flaticon.com/512/3222/3222800.png' // sun/clear day
+        : 'https://cdn-icons-png.flaticon.com/512/6591/6591848.png'; // moon/clear night
+
+    } else if(current.weather_code <= 48){
+      desc = 'Foggy';
+      icon = isDay
+        ? 'https://cdn-icons-png.flaticon.com/512/2675/2675962.png'
+        : 'https://cdn-icons-png.flaticon.com/512/3750/3750506.png';
+
+    } else if(current.weather_code <= 67){
+      desc = 'Raining';
+      icon = isDay
+        ? 'https://cdn-icons-png.flaticon.com/512/1163/1163657.png'
+        : 'https://cdn-icons-png.flaticon.com/512/4834/4834499.png';
+
+    } else if(current.weather_code <= 77){
+      desc = 'Snowing';
+      icon = isDay
+        ? 'https://cdn-icons-png.flaticon.com/512/2315/2315309.png'
+        : 'https://cdn-icons-png.flaticon.com/512/4834/4834523.png';
+
+    } else if(current.weather_code >= 80){
+      desc = 'Stormy';
+      icon = isDay
+        ? 'https://cdn-icons-png.flaticon.com/512/1779/1779927.png'
+        : 'https://cdn-icons-png.flaticon.com/512/2337/2337416.png';
     }
 
-    DOM.wDesc.textContent=desc;
-    DOM.wIcon.src=icon;
-  }catch(e){
-    DOM.wTemp.textContent='Offline';
+    DOM.wDesc.textContent = desc;
+    DOM.wIcon.src = icon;
+
+  } catch(e){
+    DOM.wTemp.textContent = 'Offline';
   }
 }
 
 fetchPragueWeather();
-setInterval(fetchPragueWeather,900000);
+setInterval(fetchPragueWeather, 900000);
 
 /* ─────────────────────────────
    💬 DISCORD
